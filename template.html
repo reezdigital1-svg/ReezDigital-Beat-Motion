@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>beat-motion template (8 s, 120 BPM, loops)</title>
+<style>
+@font-face{font-family:"Inter";font-weight:800;src:url(fonts/inter-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+:root{--bg:#0F172A;--accent:#F59E0B;--fg:#FFFFFF}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:"Inter",sans-serif;color:var(--fg)}
+.abs{position:absolute;left:0;top:0;white-space:nowrap;line-height:1;will-change:transform}
+#shape{background:var(--accent)}
+.ch{font-weight:800;font-size:360px;letter-spacing:-.04em;color:var(--fg)}
+#lab{font-weight:600;font-size:40px;letter-spacing:.2em;color:#94A3B8}
+#val{font-weight:800;font-size:150px;letter-spacing:-.03em;color:var(--fg)}
+#title{font-weight:800;font-size:96px;letter-spacing:-.02em;color:var(--fg)}
+</style>
+</head>
+<body>
+<div id="shape" class="abs"></div>
+<div class="abs ch" id="c0">R</div><div class="abs ch" id="c1">A</div><div class="abs ch" id="c2">T</div><div class="abs ch" id="c3">E</div>
+<div class="abs" id="lab">METRIC</div>
+<div class="abs" id="val">0</div>
+<div class="abs" id="title">YOUR TITLE</div>
+<script src="engine.js"></script>
+<script>
+/* Storyboard (120 BPM, 8 s = 4 bars). Frame 0 and the last frame are the same: an accent dot.
+ * bar 1 (0-2 s)  kinetic type: R, A, T, E land on beats 2, 3, 4, 5 (the dot is the first frame)
+ * bar 2 (2-4 s)  morph: the letters collapse into a bar; the bar grows into a card
+ * bar 3 (4-6 s)  data: label and number arrive on the beat; the number counts up
+ * bar 4 (6-8 s)  title slams in then leaves; the card collapses back into the dot (loop)
+ */
+const W = innerWidth, H = innerHeight;
+const ck = BM.clock(120);
+const $ = id => document.getElementById(id);
+const place = (el, x, y, sx = 1, sy = 1) => { el.style.transform = `translate(${W / 2 + x}px,${H / 2 + y}px) translate(-50%,-50%) scale(${sx},${sy})`; };
+const mix = (a, b, t) => a + (b - a) * t;
+const AMBER = [245, 158, 11], SLATE = [30, 41, 59];
+const rgb = (a, b, t) => `rgb(${mix(a[0], b[0], t) | 0},${mix(a[1], b[1], t) | 0},${mix(a[2], b[2], t) | 0})`;
+
+const shape = $('shape'), lab = $('lab'), val = $('val'), title = $('title');
+const letters = [0, 1, 2, 3].map(i => $('c' + i));
+
+function draw(t) {
+  /* --- letters: land on beats 2..5 (t = 0.5, 1.0, 1.5, 2.0 is beat 1..4 of bar 1 after a 0.5 s dot) --- */
+  const collapse = BM.expInOut(BM.seg(t, 2.0, 1.0));            // bar 2: letters flatten into the bar
+  letters.forEach((el, i) => {
+    const t0 = ck.b(1 + i);                                       // beat 1, 2, 3, 4
+    const p = BM.spring(t - t0, 16);
+    const on = t >= t0 && collapse < 1;
+    el.style.opacity = on ? 1 : 0;
+    place(el, (i - 1.5) * 290, mix(160, 0, p) + collapse * 40, 1, 1 - collapse);
+  });
+
+  /* --- shape: dot -> bar -> card -> dot --- */
+  const grow = BM.expInOut(BM.seg(t, 2.0, 1.0));                 // dot widens into a bar
+  const tall = BM.expInOut(BM.seg(t, 3.0, 1.0));                 // bar becomes a card
+  const backH = BM.expInOut(BM.seg(t, 6.5, 0.5));                // card flattens
+  const backW = BM.expInOut(BM.seg(t, 7.0, 0.5));                // bar shrinks to the dot
+  const w = mix(28, 1200, grow) - (1200 - 28) * backW;
+  const h = mix(28, 520, tall) - (520 - 28) * backH;
+  shape.style.width = Math.max(28, w) + 'px';
+  shape.style.height = Math.max(28, h) + 'px';
+  shape.style.borderRadius = mix(14, 40, Math.min(tall, 1 - backH)) + 'px';
+  shape.style.background = rgb(AMBER, SLATE, Math.min(tall, 1 - backH));
+  place(shape, 0, 0);
+
+  /* --- data rows: label then number, one per beat --- */
+  const lp = BM.spring(t - ck.b(8), 16);                          // beat 8 = t 4.0
+  lab.style.opacity = t >= ck.b(8) && t < 6.5 ? 1 : 0;
+  place(lab, 0, mix(-60, -120, lp) + mix(40, 0, lp));
+  const vp = BM.expOut(BM.seg(t, ck.b(9), 1.0));                  // number counts up over 1 s from beat 9
+  val.style.opacity = t >= ck.b(9) && t < 6.5 ? 1 : 0;
+  val.textContent = Math.round(1000 * vp).toLocaleString('en-US');
+  place(val, 0, mix(30, 40, vp));
+
+  /* --- title: slams in on beat 12, leaves on beat 13 --- */
+  const tin = BM.spring(t - ck.b(12), 16), tout = BM.expIn(BM.seg(t, ck.b(13), 0.5));
+  title.style.opacity = t >= ck.b(12) && t < ck.b(14) ? 1 : 0;
+  place(title, 0, mix(380, 260, tin) + tout * 160);
+}
+BM.run(draw);
+</script>
+</body>
+</html>

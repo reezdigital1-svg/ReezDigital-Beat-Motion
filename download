@@ -1,0 +1,8 @@
+frames/
+*.mp4
+*.wav
+__pycache__/
+node_modules/
+fonts/*.woff2
+sheet*.png
+.DS_Store
