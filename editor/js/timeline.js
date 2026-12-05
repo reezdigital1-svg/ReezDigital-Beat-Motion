@@ -68,8 +68,8 @@ const Timeline = {
 
   edgeHandles(layer) {
     return `
-      <div class="tl-edge left" data-id="${layer.id}" data-edge="start"></div>
-      <div class="tl-edge right" data-id="${layer.id}" data-edge="end"></div>`;
+      <div class="tl-edge left" data-id="${layer.id}" data-edge="start" style="left:${this.timeToPx(layer.start)}px"></div>
+      <div class="tl-edge right" data-id="${layer.id}" data-edge="end" style="left:${this.timeToPx(layer.end)}px"></div>`;
   },
 
   propRows(layer) {

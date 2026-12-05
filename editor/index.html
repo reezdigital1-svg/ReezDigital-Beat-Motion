@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beat Motion — Editor</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">Beat<span>Motion</span></div>
+    <input id="proj-name" class="tb-input name" spellcheck="false" title="Project name"/>
+    <div class="tb-group">
+      <button id="btn-undo" class="btn ghost" title="Undo (Ctrl+Z)">↶</button>
+      <button id="btn-redo" class="btn ghost" title="Redo (Ctrl+Shift+Z)">↷</button>
+    </div>
+    <div class="tb-group settings">
+      <label>Dur <input id="set-dur" type="number" min="0.5" step="0.5"/>s</label>
+      <label>FPS <input id="set-fps" type="number" min="1" step="1"/></label>
+      <label>BPM <input id="set-bpm" type="number" min="20" step="1"/></label>
+      <label>BG <input id="set-bg" type="color"/></label>
+    </div>
+    <div class="tb-group">
+      <button id="btn-new" class="btn">New</button>
+      <button id="btn-open" class="btn">Open</button>
+      <button id="btn-save" class="btn">Save</button>
+      <input id="file-open" type="file" accept=".json,application/json" hidden/>
+    </div>
+    <div class="tb-group">
+      <button id="btn-export-png" class="btn">PNG</button>
+      <button id="btn-export-webm" class="btn primary">Export WebM</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <aside id="left">
+      <div class="panel-head">
+        <span>Layers</span>
+        <div id="add-layers">
+          <button class="btn ghost" data-type="rect" title="Add rectangle">▭</button>
+          <button class="btn ghost" data-type="ellipse" title="Add ellipse">◯</button>
+          <button class="btn ghost" data-type="triangle" title="Add triangle">△</button>
+          <button class="btn ghost" data-type="star" title="Add star">★</button>
+          <button class="btn ghost text" data-type="text" title="Add text">T</button>
+          <button class="btn ghost" data-type="image" title="Add image">🖼</button>
+        </div>
+      </div>
+      <div id="layers-list"></div>
+    </aside>
+
+    <div id="center">
+      <div id="stage-wrap"><canvas id="stage"></canvas></div>
+      <div id="transport">
+        <button id="btn-start" class="btn ghost" title="Go to start (Home)">⏮</button>
+        <button id="btn-play" class="btn play" title="Play / Pause (Space)">▶</button>
+        <button id="btn-end" class="btn ghost" title="Go to end (End)">⏭</button>
+        <span id="time-display">00:00.00 / 00:00.00</span>
+        <span class="spacer"></span>
+        <button id="tg-loop" class="btn ghost toggle" title="Loop playback">⟳ Loop</button>
+        <button id="tg-beats" class="btn ghost toggle" title="Beat markers on the ruler (120 BPM grid)">♫ Beats</button>
+        <button id="tg-snap" class="btn ghost toggle" title="Snap playhead and keyframes to beats">Snap</button>
+        <button id="tg-grid" class="btn ghost toggle" title="Show grid">Grid</button>
+        <button id="tg-safe" class="btn ghost toggle" title="Show title-safe margins">Safe</button>
+      </div>
+    </div>
+
+    <aside id="right">
+      <div class="panel-head"><span>Properties</span></div>
+      <div id="props-body"></div>
+    </aside>
+  </div>
+
+  <div id="timeline">
+    <div id="tl-ruler-wrap">
+      <div id="tl-ruler-inner"><canvas id="tl-ruler"></canvas></div>
+    </div>
+    <div id="tl-rows"></div>
+    <div id="tl-playhead"></div>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
